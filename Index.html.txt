@@ -1,0 +1,323 @@
+
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Bioquímica — Final (Bloques + Juegos)</title>
+<style>
+:root{--bg:#071126;--card:#071a2b;--accent:#2dd4bf;--muted:#9fb0c7}
+*{box-sizing:border-box;font-family:Inter,system-ui,Roboto,Arial}
+body{margin:0;background:linear-gradient(180deg,#031021,#07122a);color:#e6eef6;min-height:100vh;display:flex}
+.sidebar{width:300px;padding:18px;background:linear-gradient(180deg,#031226,#07122b);border-right:1px solid rgba(255,255,255,0.04)}
+.brand{font-weight:800;color:var(--accent);font-size:18px;margin-bottom:12px}
+nav button{display:block;width:100%;margin-bottom:8px;padding:10px;background:transparent;color:var(--muted);border:1px solid rgba(255,255,255,0.02);border-radius:10px;text-align:left;cursor:pointer}
+nav button.active{background:linear-gradient(90deg,var(--accent),#60a5fa);color:#022;font-weight:700}
+.main{flex:1;padding:20px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+h1{margin:0;font-size:20px}
+.controls{display:flex;gap:8px;align-items:center}
+.card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:14px;border-radius:12px;box-shadow:0 8px 30px rgba(2,6,23,0.6);margin-bottom:14px}
+.row{display:flex;gap:12px;align-items:flex-start}
+.col{flex:1}
+.flashcard{min-height:120px;display:flex;align-items:center;justify-content:center;font-size:17px}
+.btn{background:var(--accent);color:#022;border:0;padding:8px 12px;border-radius:8px;cursor:pointer}
+.muted{color:var(--muted);font-size:13px}
+.option{padding:10px;border-radius:10px;background:#062033;border:1px solid rgba(255,255,255,0.02);cursor:pointer;margin-bottom:8px}
+.option.correct{outline:3px solid rgba(45,212,191,0.14)}
+.option.wrong{outline:3px solid rgba(255,120,120,0.12)}
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.match-item{padding:10px;background:#021829;border-radius:8px;cursor:grab}
+.trivia-panel{display:flex;gap:12px;align-items:center}
+.trivia-stats{display:flex;flex-direction:column;gap:4px}
+.small{font-size:13px}
+@media(max-width:900px){.sidebar{display:none}body{flex-direction:column}.main{padding:12px}}
+</style>
+</head>
+<body>
+
+<aside class="sidebar card">
+  <div class="brand">Bioquímica • Final — Bloques</div>
+  <nav id="menu"></nav>
+  <div style="margin-top:12px" class="muted small">Elegí el bloque. Si querés, luego lo desgloso por unidad individual.</div>
+</aside>
+
+<main class="main">
+  <header>
+    <h1 id="title">Bienvenida</h1>
+    <div class="controls">
+      <div class="muted small">Nivel: <span id="level">1</span></div>
+      <button id="resetProgress" class="btn small">Reset</button>
+    </div>
+  </header>
+
+  <section id="content" class="card">
+    <p>El sitio contiene 4 bloques (1-7, 8-10, 11-14, 15-19), cada uno con resumen, flashcards, quiz y matching. También: Repaso final y Trivia Rush.</p>
+    <p class="muted small">Contenido basado en tu PDF (unidades internas). Ejemplos y secciones están citadas.  [oai_citation:4‡UNIDAD N°1-combinado.pdf](sediment://file_000000009dbc71f5a7d8f19366773975)  [oai_citation:5‡UNIDAD N°1-combinado.pdf](sediment://file_000000009dbc71f5a7d8f19366773975)  [oai_citation:6‡UNIDAD N°1-combinado.pdf](sediment://file_000000009dbc71f5a7d8f19366773975)  [oai_citation:7‡UNIDAD N°1-combinado.pdf](sediment://file_000000009dbc71f5a7d8f19366773975)</p>
+  </section>
+
+  <footer class="muted small">Si querés que desagregue cada bloque en sus unidades individuales dentro del mismo archivo, te lo paso también.</footer>
+</main>
+
+<script>
+/* ===================== DATA: BLOQUES =====================
+   Cada bloque agrupa varias unidades del PDF. Los resúmenes
+   extraen ideas clave del material que subiste (citadas más abajo).
+*/
+const DATA = {
+  blocks: [
+    {
+      id: "1-7",
+      title: "Bloque 1 → 7 (Fundamentos, AA, Proteínas, Enzimas, Carb, Lípidos, Digestión)",
+      summary:
+`Contenido principal: soluciones y diluciones; electrolitos, pH y buffers; aminoácidos y proteínas (estructura, Pi, unión peptídica); enzimas (cinética, regulación, isoenzimas); hidratos de carbono (monosacáridos, SGLT/GLUT, glucógeno); lípidos y lipoproteínas (quilomicrones, apoB-48, LPL) y aspectos de digestión y absorción intestinal.`,
+      flashcards:[
+        {q:"Fórmula dilución", a:"C1·V1 = C2·V2."},
+        {q:"Kw a 25°C", a:"1×10⁻¹⁴."},
+        {q:"Pi (aminoácidos)", a:"pH en el que la carga neta del aminoácido = 0."},
+        {q:"Unión peptídica", a:"CONH (se forma por condensación, libera H2O)."},
+        {q:"Transportador apical glucosa", a:"SGLT1 (Na+-dependiente)."},
+        {q:"Quilomicrones - proteína principal", a:"Apo B-48."}
+      ],
+      quiz:[
+        {q:"¿Qué mide la molaridad (M)?", opts:["g soluto/L","moles/L","mol/kg solvente","equivalentes/L"], ans:1},
+        {q:"Si [H+]=1×10⁻⁴ M, pH=", opts:["4","10","7","14"], ans:0},
+        {q:"Qué transporta SGLT1", opts:["Fructosa","Glucosa y galactosa","Ácidos grasos","Triacilgliceroles"], ans:1},
+        {q:"Apo que activa LPL", opts:["Apo A-I","Apo B-48","Apo C-II","Apo E"], ans:2},
+        {q:"Enlace en celulosa", opts:["α-1,4","α-1,6","β-1,4","β-1,6"], ans:2}
+      ],
+      matching:[
+        {left:"C1·V1=C2·V2", right:"Dilución"},
+        {left:"SGLT1", right:"Cotransporte Na+-glucosa (apical)"},
+        {left:"Apo B-48", right:"Quilomicrones intestinales"}
+      ],
+      citation:" [oai_citation:8‡UNIDAD N°1-combinado.pdf](sediment://file_000000009dbc71f5a7d8f19366773975)  [oai_citation:9‡UNIDAD N°1-combinado.pdf](sediment://file_000000009dbc71f5a7d8f19366773975)  [oai_citation:10‡UNIDAD N°1-combinado.pdf](sediment://file_000000009dbc71f5a7d8f19366773975)"
+    },
+
+    {
+      id: "8-10",
+      title: "Bloque 8 → 10 (Metabolismo: lípidos, vitaminas, digestión y enzimas del borde en cepillo)",
+      summary:
+`Contenido principal: enzimas digestivas (amilasas, lipasas, peptidasas, enteropeptidasa), metabolismo de lípidos (quilomicrones, VLDL, LPL, ApoC-II, ApoE), vitaminas hidrosolubles y liposolubles (funciones y deficiencias).`,
+      flashcards:[
+        {q:"Enteropeptidasa", a:"Activa tripsinógeno → tripsina (en borde en cepillo)."},
+        {q:"LPL función", a:"Hidrólisis de TG en capilares; activada por Apo C-II."},
+        {q:"Vitamina B3 (niacina)", a:"Formas activas NAD+/NADP+, deficiencia → pelagra."},
+        {q:"Vitamina B12 absorción", a:"Se une al factor intrínseco y se absorbe en íleon distal."}
+      ],
+      quiz:[
+        {q:"Enzima que rompe α-1,6 ramificaciones en almidón", opts:["Amilasa salival","Debranching enzyme (isoamylasa)","Lactasa","Lipasa"], ans:1},
+        {q:"Deficiencia de niacina", opts:["Escorbuto","Pelagra","Beri-beri","Anemia perniciosa"], ans:1},
+        {q:"Dónde se forma quilomicrón", opts:["Hígado","Enterocito","Páncreas","Estómago"], ans:1}
+      ],
+      matching:[
+        {left:"Enteropeptidasa", right:"Activa tripsinógeno"},
+        {left:"Apo C-II", right:"Activador de LPL"},
+        {left:"Vitamina K", right:"Coagulación (carboxilación de factores)"}
+      ],
+      citation:" [oai_citation:11‡UNIDAD N°1-combinado.pdf](sediment://file_000000009dbc71f5a7d8f19366773975)  [oai_citation:12‡UNIDAD N°1-combinado.pdf](sediment://file_000000009dbc71f5a7d8f19366773975)  [oai_citation:13‡UNIDAD N°1-combinado.pdf](sediment://file_000000009dbc71f5a7d8f19366773975)"
+    },
+
+    {
+      id: "11-14",
+      title: "Bloque 11 → 14 (Bioquímica de carbohidratos, síntesis/oxidación, coenzimas y vitaminas)",
+      summary:
+`Monosacáridos (aldosas/cetosas), isomería D/L, vías de degradación y biosíntesis, β-oxidación y síntesis de AG, coenzimas (NAD, FAD, CoA) y vitaminas B (B1–B7) con sus funciones y déficit clínicos.`,
+      flashcards:[
+        {q:"Monosacáridos absorbibles", a:"Glucosa, galactosa, fructosa."},
+        {q:"GLUT isoform de cerebro", a:"GLUT3 (alta afinidad)."},
+        {q:"β-oxidación produce", a:"Acetil-CoA + NADH + FADH2."},
+        {q:"CoA forma activa", a:"Acetil-CoA (transporta acilos)."}
+      ],
+      quiz:[
+        {q:"En qué orgánulo ocurre β-oxidación principal", opts:["Citosol","Mitocondria","REL","Núcleo"], ans:1},
+        {q:"GLUT4 regulado por", opts:["Insulina","Glucagón","Adrenalina","Tiroxina"], ans:0},
+        {q:"Niacina da lugar a", opts:["FAD","NAD+","CoA","PLP"], ans:1}
+      ],
+      matching:[
+        {left:"β-oxidación", right:"Mitocondria, produce acetil-CoA"},
+        {left:"GLUT2", right:"Intestino/hígado (baja afinidad)"},
+        {left:"Tiamina (B1)", right:"Coenzima en descarboxilaciones (PDH)"}
+      ],
+      citation:" [oai_citation:14‡UNIDAD N°1-combinado.pdf](sediment://file_000000009dbc71f5a7d8f19366773975)  [oai_citation:15‡UNIDAD N°1-combinado.pdf](sediment://file_000000009dbc71f5a7d8f19366773975)  [oai_citation:16‡UNIDAD N°1-combinado.pdf](sediment://file_000000009dbc71f5a7d8f19366773975)"
+    },
+
+    {
+      id: "15-19",
+      title: "Bloque 15 → 19 (Integración metabólica, nucleótidos, vitaminas/minerales, regulación)",
+      summary:
+`Integración entre vías catabólicas y anabólicas (Acetil-CoA como punto central), síntesis de bases púricas/pirimídicas, antimetabolitos (metotrexato, 5-FU), vitaminas y minerales: funciones, fuentes y faltantes clínicos.`,
+      flashcards:[
+        {q:"Acetil-CoA", a:"Punto central: puede ir a Krebs, síntesis de AG o cuerpos cetónicos."},
+        {q:"Metotrexato", a:"Inhibe DHFR → reduce THF → bloquea síntesis de purinas y TMP."},
+        {q:"Vitamina C", a:"Cofactor en hidroxilaciones (prolina/ lisina) y favores absorción de Fe."}
+      ],
+      quiz:[
+        {q:"5-fluorouracilo inhibe", opts:["DHFR","Timidilato sintasa","HMG-CoA red.","ATP sintasa"], ans:1},
+        {q:"Deficiencia B9 (ácido fólico) produce", opts:["Escorbuto","Anemia megaloblástica","Beriberi","Pelagra"], ans:1},
+        {q:"Acetil-CoA puede convertirse en", opts:["Glucógeno directamente","Cuerpos cetónicos","DNA","Fructosa"], ans:1}
+      ],
+      matching:[
+        {left:"DHFR", right:"Regenera THF (inhibido por metotrexato)"},
+        {left:"5-FU", right:"Inhibe timidilato sintasa"},
+        {left:"Vit B12", right:"Absorción con factor intrínseco en íleon"}
+      ],
+      citation:" [oai_citation:17‡UNIDAD N°1-combinado.pdf](sediment://file_000000009dbc71f5a7d8f19366773975)  [oai_citation:18‡UNIDAD N°1-combinado.pdf](sediment://file_000000009dbc71f5a7d8f19366773975)  [oai_citation:19‡UNIDAD N°1-combinado.pdf](sediment://file_000000009dbc71f5a7d8f19366773975)"
+    }
+  ]
+};
+
+/* ===================== Estado & UI ===================== */
+const Storage = {
+  get(){ try{return JSON.parse(localStorage.getItem('bio_bloques_v1')||'{}')}catch(e){return{} } },
+  set(o){ localStorage.setItem('bio_bloques_v1', JSON.stringify(o)) },
+  reset(){ localStorage.removeItem('bio_bloques_v1') }
+};
+let state = Storage.get();
+if(!state.progress) state.progress = { level:1, scores:{}, mistakes:[] };
+document.getElementById('level').textContent = state.progress.level;
+
+const menu = document.getElementById('menu'), titleEl = document.getElementById('title'), content = document.getElementById('content');
+
+function renderMenu(){
+  menu.innerHTML = '';
+  DATA.blocks.forEach(b=>{
+    const btn = document.createElement('button');
+    btn.textContent = b.title;
+    btn.onclick = ()=>loadBlock(b.id);
+    menu.appendChild(btn);
+  });
+  const rev = document.createElement('button'); rev.textContent='Repaso final (examen)'; rev.onclick=loadReview; menu.appendChild(rev);
+  const trivia = document.createElement('button'); trivia.textContent='Trivia Rush (juego)'; trivia.onclick=loadTrivia; menu.appendChild(trivia);
+  const err = document.createElement('button'); err.textContent='Resumen de errores'; err.onclick=showMistakes; menu.appendChild(err);
+}
+renderMenu();
+
+/* ---------------- Load block view ---------------- */
+function loadBlock(id){
+  const block = DATA.blocks.find(b=>b.id===id);
+  titleEl.textContent = block.title;
+  content.innerHTML = `
+    <div class="card"><strong>Resumen:</strong><div class="muted small" style="margin-top:8px;white-space:pre-wrap">${block.summary}</div></div>
+    <div class="row">
+      <div class="col card"><h3>Flashcards</h3><div id="flash" class="flashcard"></div><div style="display:flex;gap:8px;margin-top:8px"><button id="showAns" class="btn">Mostrar respuesta</button><button id="know" class="btn small">Sé</button><button id="dontKnow" class="btn small" style="background:#ff7ab0">No sé</button></div></div>
+      <div class="col card"><h3>Quiz rápido</h3><div id="quizArea"></div></div>
+    </div>
+    <div class="card"><h3>Matching</h3><div id="matchArea"></div></div>
+  `;
+  initFlashcards(block);
+  initQuiz(block);
+  initMatching(block);
+}
+
+/* ---------------- Flashcards ---------------- */
+function initFlashcards(block){
+  const flash = document.getElementById('flash');
+  let idx=0;
+  function show(){
+    const f = block.flashcards[idx % block.flashcards.length];
+    flash.innerHTML = `<div style="width:100%"><div style="font-weight:700">${f.q}</div><div id="ans" style="margin-top:10px;opacity:0;transition:opacity .2s">${f.a}</div></div>`;
+  }
+  show();
+  document.getElementById('showAns').onclick = ()=> document.getElementById('ans').style.opacity = 1;
+  document.getElementById('know').onclick = ()=> { idx++; show(); state.progress.level++; document.getElementById('level').textContent = state.progress.level; Storage.set(state); };
+  document.getElementById('dontKnow').onclick = ()=> { idx++; show(); };
+}
+
+/* ---------------- Quiz ---------------- */
+function initQuiz(block){
+  const area = document.getElementById('quizArea');
+  let qidx=0, score=0;
+  function render(){
+    if(qidx >= block.quiz.length){
+      area.innerHTML = `<div class="center"><div><div style="font-weight:700">Resultado: ${score} / ${block.quiz.length}</div><div class="muted small">Guardado.</div></div></div>`;
+      state.progress.scores[block.id]=score; Storage.set(state); return;
+    }
+    const q = block.quiz[qidx];
+    area.innerHTML = `<div><div style="font-weight:700">${q.q}</div><div style="margin-top:8px">${q.opts.map((o,i)=>`<div class="option" data-i="${i}">${o}</div>`).join('')}</div></div>`;
+    Array.from(area.querySelectorAll('.option')).forEach(opt=>{
+      opt.onclick = ()=>{
+        const chosen = Number(opt.dataset.i);
+        if(chosen === q.ans){ opt.classList.add('correct'); score++; }
+        else { opt.classList.add('wrong'); Array.from(area.querySelectorAll('.option')).forEach(o=>{ if(Number(o.dataset.i)===q.ans) o.classList.add('correct') }); state.progress.mistakes.push({block:block.title, question:q.q, correct:q.opts[q.ans]}); }
+        qidx++; setTimeout(render,800);
+      };
+    });
+  }
+  render();
+}
+
+/* ---------------- Matching ---------------- */
+function initMatching(block){
+  const area = document.getElementById('matchArea');
+  const pairs = block.matching.map(p=>({l:p.left, r:p.right}));
+  const lefts = pairs.map(p=>p.l).sort(()=>Math.random()-0.5);
+  const rights = pairs.map(p=>p.r).sort(()=>Math.random()-0.5);
+  area.innerHTML = `<div style="display:flex;gap:12px"><div style="flex:1"><div class="muted small">Términos</div><div id="leftCol" class="match-grid"></div></div><div style="flex:1"><div class="muted small">Definiciones</div><div id="rightCol" class="match-grid"></div></div></div><div id="matchMsg" class="muted small" style="margin-top:8px"></div>`;
+  const leftCol = document.getElementById('leftCol'), rightCol = document.getElementById('rightCol');
+  lefts.forEach(t=>{ const d=document.createElement('div'); d.className='match-item'; d.draggable=true; d.textContent=t; d.ondragstart=ev=>ev.dataTransfer.setData('text/plain',t); leftCol.appendChild(d); });
+  rights.forEach(t=>{ const d=document.createElement('div'); d.className='match-item'; d.dataset.val=t; d.textContent=t; d.ondragover=ev=>ev.preventDefault(); d.ondrop=ev=>{ ev.preventDefault(); const dragged = ev.dataTransfer.getData('text/plain'); const ok = pairs.some(p=>p.l===dragged && p.r===t); const msg = document.getElementById('matchMsg'); if(ok){ d.style.background='linear-gradient(90deg,#064e3b,#04566a)'; d.textContent = t + ' ✓'; msg.textContent = `Correcto: ${dragged} ↔ ${t}`; } else { d.style.background='linear-gradient(90deg,#3a0b0b,#5a1212)'; d.textContent = t + ' ✕'; msg.textContent = `Incorrecto: ${dragged} ↔ ${t}`; state.progress.mistakes.push({block:block.title, match:`${dragged} ≠ ${t}`}); } }; rightCol.appendChild(d); });
+}
+
+/* ---------------- Repaso final (examen mixto) ---------------- */
+function loadReview(){
+  titleEl.textContent = "Repaso final — examen mixto";
+  // Pool: todas las preguntas de todos los bloques
+  let pool=[];
+  DATA.blocks.forEach(b=>{ (b.quiz||[]).forEach(q=> pool.push({...q, block:b.title})); (b.flashcards||[]).forEach((f,i)=> pool.push({q:f.q, opts:[f.a,"Distractor A","Distractor B","Distractor C"], ans:0, block:b.title})); });
+  pool = pool.sort(()=>Math.random()-0.5).slice(0,40);
+  let idx=0, score=0;
+  content.innerHTML = `<div class="card"><div id="examArea"></div></div>`;
+  const examArea = document.getElementById('examArea');
+  function render(){
+    if(idx>=pool.length){ examArea.innerHTML = `<div class="center"><div><h2>Fin</h2><div style="font-weight:700">Puntaje: ${score} / ${pool.length}</div></div></div>`; return; }
+    const it = pool[idx];
+    examArea.innerHTML = `<div><div style="font-weight:700">${it.q}</div><div class="muted small">(${it.block})</div><div style="margin-top:8px">${it.opts.map((o,i)=>`<div class="option" data-i="${i}">${o}</div>`).join('')}</div></div>`;
+    Array.from(examArea.querySelectorAll('.option')).forEach(opt=>{ opt.onclick = ()=>{ const chosen = Number(opt.dataset.i); if(chosen===it.ans){ opt.classList.add('correct'); score++; } else { opt.classList.add('wrong'); Array.from(examArea.querySelectorAll('.option')).forEach(o=>{ if(Number(o.dataset.i)===it.ans) o.classList.add('correct') }); state.progress.mistakes.push({block:it.block, question:it.q, correct:it.opts[it.ans]}); } idx++; setTimeout(render,800); }; });
+  }
+  render();
+}
+
+/* ---------------- Trivia Rush (rápido y divertido) ---------------- */
+function loadTrivia(){
+  titleEl.textContent = "Trivia Rush — 60s • 3 vidas";
+  let pool=[];
+  DATA.blocks.forEach(b=>{ (b.quiz||[]).forEach(q=> pool.push({q:q.q, opts:q.opts, ans:q.ans, block:b.title})); (b.flashcards||[]).forEach(f=> pool.push({q:f.q, opts:[f.a,"Distractor A","Distractor B","Distractor C"], ans:0, block:b.title})); });
+  pool = pool.sort(()=>Math.random()-0.5);
+  let idx=0, score=0, lives=3, timeLeft=60, timer=null, streak=0;
+  content.innerHTML = `<div class="card"><div class="trivia-panel"><div style="flex:1"><div id="qbox" style="font-weight:700"></div><div id="opts" style="margin-top:8px"></div></div><div class="trivia-stats card" style="width:220px"><div>Tiempo: <span id="timer">${timeLeft}</span>s</div><div>Vidas: <span id="lives">${lives}</span></div><div>Puntaje: <span id="tscore">${score}</span></div><div>Racha: <span id="streak">0</span></div><div style="margin-top:8px"><button id="hintBtn" class="btn small">Pista (-1 vida)</button> <button id="plus15" class="btn small">+15s (-1 vida)</button></div></div></div><div id="result" class="muted small" style="margin-top:10px"></div></div>`;
+  const qbox = document.getElementById('qbox'), optsDiv = document.getElementById('opts'), timerEl = document.getElementById('timer'), livesEl = document.getElementById('lives'), tscore = document.getElementById('tscore'), streakEl = document.getElementById('streak'), result = document.getElementById('result');
+  document.getElementById('hintBtn').onclick = ()=>{ if(lives>1){ lives--; livesEl.textContent=lives; result.textContent='Pista: elimino una opción'; const optEls = optsDiv.querySelectorAll('.option'); if(optEls.length>2) optEls[Math.floor(Math.random()*optEls.length)].style.display='none'; } else result.textContent='No tenés vidas suficientes.'; };
+  document.getElementById('plus15').onclick = ()=>{ if(lives>0){ lives--; livesEl.textContent=lives; timeLeft+=15; timerEl.textContent=timeLeft; } else result.textContent='No tenés vidas.'; };
+  function startTimer(){ timer = setInterval(()=>{ timeLeft--; timerEl.textContent = timeLeft; if(timeLeft<=0 || lives<=0){ clearInterval(timer); endGame(); } },1000); }
+  function show(){
+    if(idx>=pool.length){ endGame(); return; }
+    const it = pool[idx];
+    qbox.textContent = it.q;
+    const arr = it.opts.map((o,i)=>({o,i})).sort(()=>Math.random()-0.5);
+    optsDiv.innerHTML = arr.map(a=>`<div class="option" data-i="${a.i}">${a.o}</div>`).join('');
+    Array.from(optsDiv.querySelectorAll('.option')).forEach(el=>{
+      el.onclick = ()=>{
+        const chosenIndex = Number(el.dataset.i);
+        if(chosenIndex === it.ans){ el.classList.add('correct'); score+=10; streak++; result.textContent = '¡Correcto! +10 pts.'; } else { el.classList.add('wrong'); lives--; livesEl.textContent=lives; streak=0; state.progress.mistakes.push({block:it.block, question:it.q, correct:it.opts[it.ans]}); result.textContent='Incorrecto.'; }
+        tscore.textContent = score; streakEl.textContent = streak;
+        idx++; setTimeout(()=>{ Array.from(optsDiv.querySelectorAll('.option')).forEach(o=>o.style.display='block'); show(); },700);
+      };
+    });
+  }
+  function endGame(){ clearInterval(timer); content.innerHTML = `<div class="card"><h2>Fin Trivia Rush</h2><div>Puntaje: ${score}</div><div class="muted small">Volvé a jugar para mejorar racha.</div><div style="margin-top:8px"><button class="btn" onclick="location.reload()">Volver a jugar</button></div></div>`; state.progress.scores['trivia']=score; Storage.set(state); }
+  startTimer(); show();
+}
+
+/* ---------------- Mostrar errores guardados ---------------- */
+function showMistakes(){ titleEl.textContent='Resumen de errores'; const mistakes = state.progress.mistakes || []; content.innerHTML = `<div class="card"><h3>Errores (${mistakes.length})</h3><div class="muted small" id="errList" style="white-space:pre-wrap"></div><div style="margin-top:10px"><button id="clearMist" class="btn small">Limpiar errores</button></div></div>`; document.getElementById('errList').textContent = mistakes.map((m,i)=>`${i+1}. [${m.block}] ${m.question || m.match} → ${m.correct || ''}`).join("\\n\\n"); document.getElementById('clearMist').onclick = ()=>{ if(confirm('Borrar errores?')){ state.progress.mistakes=[]; Storage.set(state); showMistakes(); } }; }
+
+/* ---------------- Reset ---------------- */
+document.getElementById('resetProgress').onclick = ()=>{ if(confirm('Reiniciar progreso?')){ Storage.reset(); state={progress:{level:1,scores:{},mistakes:[]}}; document.getElementById('level').textContent=1; location.reload(); } };
+
+/* ---------------- Inicial render ---------------- */
+renderMenu();
+</script>
+
+</body>
+</html>
